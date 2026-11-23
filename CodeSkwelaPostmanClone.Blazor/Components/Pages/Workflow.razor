@@ -41,7 +41,9 @@
                         }
                         else if (action is Shared.WorkflowActions.RepeatAction repeatAction)
                         {
-                            <RepeatAction Action="repeatAction" OnResponseOutput="DisplayResponse" OnDelete="DeleteAction" />
+                            <RepeatAction RepeatWorkflowAction="repeatAction" Action="repeatAction" OnResponseOutput="DisplayResponse" OnDelete="DeleteAction"
+                                OnMoveReceived="@((actionReceived) => MoveActionReceived(actionReceived, actionIndex))" Index="actionIndex"
+                                IsLast="actionIndex == _workflow.Count - 1" />
                         }
                         else
                         {

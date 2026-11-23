@@ -64,7 +64,7 @@ namespace CodeSkwelaPostmanClone.Blazor.Components.Shared.WorkflowActions
             ;
         }
 
-        private async Task DisplayResponse(string? response)
+        protected async Task DisplayResponse(string? response)
         {
             _response = response;
             await OnResponseOutput.InvokeAsync(response);
