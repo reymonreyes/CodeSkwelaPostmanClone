@@ -35,7 +35,9 @@
                         <MudPaper Square="true" Outlined="true" Class="pa-1" @key="action">
                         @if (action is Shared.WorkflowActions.DelayAction delayAction)
                         {
-                            <DelayAction Action="delayAction" OnResponseOutput="DisplayResponse" OnDelete="DeleteAction" />
+                            <DelayAction DelayWorkflowAction="delayAction" Action="delayAction" OnResponseOutput="DisplayResponse" OnDelete="DeleteAction"
+                                OnMoveReceived="@((actionReceived) => MoveActionReceived(actionReceived, actionIndex))" Index="actionIndex"
+                                IsLast="actionIndex == _workflow.Count - 1" />
                         }
                         else if (action is Shared.WorkflowActions.RepeatAction repeatAction)
                         {
