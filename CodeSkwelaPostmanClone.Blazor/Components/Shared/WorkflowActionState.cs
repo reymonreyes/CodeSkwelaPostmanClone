@@ -7,10 +7,10 @@ namespace CodeSkwelaPostmanClone.Blazor.Components.Shared
         public Action<WorkflowAction, int>? OnMoveAction { get; set; }
         public Action? OnCancelMoveAction { get; set; }
         public Action? OnCompleteMoveAction { get; set; }
+        public void MoveAction(WorkflowAction action, int position)
 
-        public void MoveAction(WorkflowAction action, int index)
         {
-            OnMoveAction?.Invoke(action, index);
+            OnMoveAction?.Invoke(action, position);
         }
 
         public void CancelMoveAction()

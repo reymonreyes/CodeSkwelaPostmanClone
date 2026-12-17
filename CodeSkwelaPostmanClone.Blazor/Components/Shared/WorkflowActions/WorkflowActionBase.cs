@@ -9,39 +9,40 @@ namespace CodeSkwelaPostmanClone.Blazor.Components.Shared.WorkflowActions
         protected string? _actionName;
         protected string? _moveActionHighlight;
         protected bool _isMoving, _isOtherActionMoving;
-        private CoreShared.WorkflowAction _actionToMove;
+        protected CoreShared.WorkflowAction _actionToMove;
         private int _actionToMoveIndex;
-        
+        private int _actionToMovePosition;
+
         [Inject]
         protected WorkflowActionState WorkflowActionState { get; set; }
         [Parameter]
-        public virtual CoreShared.WorkflowAction? Action { get; set; }
+        public virtual CoreShared.WorkflowAction? Action { get; set; }        
         [Parameter]
         public EventCallback<string?> OnResponseOutput { get; set; }
         [Parameter]
         public EventCallback<CoreShared.WorkflowAction> OnDelete { get; set; }
         [Parameter]
-        public EventCallback<CoreShared.WorkflowAction> OnMoveReceived { get; set; }
-        [Parameter]
-        public int Index { get; set; }
+        public EventCallback<CoreShared.WorkflowAction> OnMoveReceived { get; set; }        
         [Parameter]
         public bool IsLast { get; set; }
+        [CascadingParameter]
+        public CoreShared.Workflow? Workflow { get; set; }
 
         protected override void OnInitialized()
         {
             Action?.OnResponseOutput += DisplayResponse;
-            WorkflowActionState.OnMoveAction += HandleMoveAction;
+            WorkflowActionState.OnMoveAction += HandleOnMoveAction;
             WorkflowActionState.OnCancelMoveAction += HandleCancelMoveAction;
-            WorkflowActionState.OnCompleteMoveAction += HandleCompleteMoveAction;
+            WorkflowActionState.OnCompleteMoveAction += HandleCompleteMoveAction;            
             _actionName = Action.Name;
         }
 
-        private void HandleCompleteMoveAction()
+        protected void HandleCompleteMoveAction()
         {
             _moveActionHighlight = string.Empty;
             _isOtherActionMoving = false;
             _isMoving = false;
-            StateHasChanged();
+            _actionToMove = null;
         }
 
         private void HandleCancelMoveAction()
@@ -51,17 +52,17 @@ namespace CodeSkwelaPostmanClone.Blazor.Components.Shared.WorkflowActions
             StateHasChanged();
         }
 
-        private void HandleMoveAction(CoreShared.WorkflowAction action, int index)
+        protected void HandleOnMoveAction(CoreShared.WorkflowAction action, int position)
         {
             if (action != Action)
             {
                 _actionToMove = action;
                 _moveActionHighlight = "border-solid border-2 mud-border-success";
                 _isOtherActionMoving = true;
-                _actionToMoveIndex = index;
+                _actionToMoveIndex = position;
+                _actionToMovePosition = position;
                 StateHasChanged();
             }
-            ;
         }
 
         protected async Task DisplayResponse(string? response)
@@ -80,7 +81,7 @@ namespace CodeSkwelaPostmanClone.Blazor.Components.Shared.WorkflowActions
             //highlight action
             _moveActionHighlight = "border-solid border-2 mud-border-error";
             _isMoving = true;
-            WorkflowActionState.MoveAction(Action, Index);
+            WorkflowActionState.MoveAction(Action, Action.Position);
         }
 
         protected void CancelMoveAction()
@@ -90,28 +91,23 @@ namespace CodeSkwelaPostmanClone.Blazor.Components.Shared.WorkflowActions
             WorkflowActionState.CancelMoveAction();
         }
 
-        protected async Task ReceiveMoveAction()
+        protected async Task ReceiveMoveAction(bool isChild = false, bool toEndOfList = false)
         {
-            await OnMoveReceived.InvokeAsync(_actionToMove);
+            Workflow?.InsertAction(_actionToMove, Action, isChild, toEndOfList);
+            WorkflowActionState.CompleteMoveAction();
         }
 
         public bool ShowTopMoveButton()
         {
             if (_isOtherActionMoving)
             {
-                if (Index < _actionToMoveIndex)
-                {
+                var isNextToSource = (Action.Position - _actionToMove.Position) == 1;
+
+                if (Action.Position != _actionToMove.Position && !isNextToSource)
                     return true;
-                }
-                else if (Index > _actionToMoveIndex)
-                {
-                    var isNotAdjacent = Index - _actionToMoveIndex > 1;
-                    if (isNotAdjacent)
-                        return true;
-                }
             }
 
             return false;
-        }
+        }        
     }
 }

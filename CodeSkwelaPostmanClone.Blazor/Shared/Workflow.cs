@@ -88,8 +88,7 @@ namespace CodeSkwelaPostmanClone.Blazor.Shared
             }
         }
 
-        //insert sourceAction before targetAction in the same parent list unless isChild is true, in which case sourceAction will be added as a child of targetAction
-        public void InsertAction(WorkflowAction sourceAction, WorkflowAction targetAction, bool isChild = false)
+        public void InsertAction(WorkflowAction sourceAction, WorkflowAction targetAction, bool isChild = false, bool toEndOfList = false)
         {
             if(sourceAction == targetAction)
                 return;
@@ -108,7 +107,10 @@ namespace CodeSkwelaPostmanClone.Blazor.Shared
                     var currentAction = actionsQ.Dequeue();
                     if (currentAction == targetAction)
                     {
-                        if (isChild)
+                        if (toEndOfList)
+                        {
+                            parentList.Add(sourceAction);
+                        }else if (isChild)
                         {
                             currentAction.ChildActions.Add(sourceAction);
                         }

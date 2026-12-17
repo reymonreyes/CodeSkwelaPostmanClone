@@ -168,5 +168,24 @@ namespace CodeSkwelaPostmanClone.UnitTests
             // Assert
             Assert.Equal(2, action3.Position);
         }
+
+        [Fact]
+        public void InsertAction_ShouldInsertActionAfterTargetAction()
+        {
+            // Arrange
+            var workflow = new Workflow();
+            var action1 = new WorkflowAction("Action 1");
+            var action2 = new WorkflowAction("Action 2");
+            var action3 = new WorkflowAction("Action 3");
+            var action4 = new WorkflowAction("Action 4");
+            workflow.AddAction(action1);
+            workflow.AddAction(action2);
+            workflow.AddAction(action3);
+            workflow.AddAction(action4);
+            // Act
+            workflow.InsertAction(action1, action4, false, true); // Insert action1 after action4
+            // Assert
+            Assert.Equal(3, workflow.Actions.IndexOf(action1));
+        }
     }
 }
